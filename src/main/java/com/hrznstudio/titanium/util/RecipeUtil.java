@@ -15,17 +15,20 @@ import javax.annotation.Nullable;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class RecipeUtil {
 
     public static <T extends Recipe<?>> List<T> getRecipes(Level world, RecipeType<T> recipeType) {
         if (world.recipeAccess() instanceof RecipeManager recipeManager) {
-            return recipeManager.getRecipes().stream()
-                .map(RecipeHolder::value)
-                .filter(recipe -> recipe.getType() == recipeType)
-                .map(recipe -> (T) recipe)
-                .collect(Collectors.toList());
+            // The recipe map is already indexed by type: looking the type up costs O(recipes of that type), where
+            // streaming getRecipes() and filtering walked every recipe in the game on each call (IF laser bases call
+            // this once per operation).
+            Collection<? extends RecipeHolder<?>> holders = recipeManager.recipeMap().byType((RecipeType) recipeType);
+            List<T> recipes = new ArrayList<>(holders.size());
+            for (RecipeHolder<?> holder : holders) {
+                recipes.add((T) holder.value());
+            }
+            return recipes;
         }
         return new ArrayList<>();
     }
