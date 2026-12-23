@@ -81,7 +81,13 @@ public abstract class MachineTile<T extends MachineTile<T>> extends PoweredTile<
 
     @Override
     public boolean hasAugmentInstalled(IAugmentType augmentType) {
-        return getInstalledAugments(augmentType).size() > 0;
+        // Machines ask this every tick, so don't collect the augments just to see if there are any
+        for (int i = 0; i < augmentInventory.getSlots(); i++) {
+            if (!augmentInventory.getResource(i).isEmpty() && AugmentWrapper.hasType(augmentInventory.getStackInSlot(i), augmentType)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public IFactory<InventoryComponent<T>> getAugmentFactory() {

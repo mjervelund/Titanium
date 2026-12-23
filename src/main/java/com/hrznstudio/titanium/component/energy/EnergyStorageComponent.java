@@ -86,7 +86,7 @@ public class EnergyStorageComponent<T extends IComponentHarness> extends SimpleE
 
     private void update() {
         if (this.componentHarness != null) {
-            this.componentHarness.markComponentForUpdate(true);
+            this.componentHarness.markComponentForSave();
         }
     }
 
