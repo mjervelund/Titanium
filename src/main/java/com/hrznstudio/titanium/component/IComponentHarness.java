@@ -22,4 +22,12 @@ public interface IComponentHarness {
 
     void markComponentDirty();
 
+    /**
+     * Marks the harness as needing to be saved after a change that no neighbor can see, like the progress of a bar or stored energy.
+     * This can be called several times per tick, so unlike {@link #markComponentDirty()} it doesn't have to update the neighbors.
+     */
+    default void markComponentForSave() {
+        markComponentForUpdate(true);
+    }
+
 }

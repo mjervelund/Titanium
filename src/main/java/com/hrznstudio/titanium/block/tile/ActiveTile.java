@@ -344,6 +344,14 @@ public abstract class ActiveTile<T extends ActiveTile<T>> extends BasicTile<T> i
     }
 
     @Override
+    public void markComponentForSave() {
+        // setChanged() without the comparator and neighbor updates
+        if (this.level != null) {
+            this.level.blockEntityChanged(this.worldPosition);
+        }
+    }
+
+    @Override
     public void markComponentForUpdate(boolean referenced) {
         if (!referenced) {
             super.markForUpdate();
